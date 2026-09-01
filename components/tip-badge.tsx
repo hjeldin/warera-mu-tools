@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { Tip } from "./mock-data";
+import type { Tip } from "@/lib/types";
 
 export function TipBadge({ tips }: { tips: Tip[] }) {
   const [expanded, setExpanded] = useState(false);
