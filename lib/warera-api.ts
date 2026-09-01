@@ -28,16 +28,28 @@ export async function getUserById(userId: string): Promise<WareraUser> {
   return post<WareraUser>('user.getUserById', { userId });
 }
 
-// getCompanies returns paginated company IDs. perPage: 100 covers any realistic company count.
-// NOTE: this endpoint requires {"json": {…}} body wrapper (tRPC native format).
+// getCompanies filters by userId when called WITHOUT jsonWrapper.
+// With jsonWrapper it returns a global list (ignores userId) — do not add jsonWrapper here.
+// Paginates via cursor up to 20 pages to collect all user-owned company IDs.
 export async function getCompaniesByUserId(userId: string): Promise<string[]> {
-  const data = await post<{ items: string[] }>(
+  const firstPage = await post<{ items: string[]; nextCursor?: string }>(
     'company.getCompanies',
-    { userId, perPage: 100 },
-    { jsonWrapper: true }
+    { userId }
   );
-  // If the response shape differs, inspect `data` and adjust here.
-  return Array.isArray(data) ? data : (data.items ?? []);
+  const ids: string[] = Array.isArray(firstPage) ? firstPage : (firstPage.items ?? []);
+  let cursor = Array.isArray(firstPage) ? undefined : firstPage.nextCursor;
+  let page = 0;
+  while (cursor && page++ < 19) {
+    const next = await post<{ items: string[]; nextCursor?: string }>(
+      'company.getCompanies',
+      { userId, cursor }
+    );
+    const pageItems = Array.isArray(next) ? next : (next.items ?? []);
+    for (const id of pageItems) if (!ids.includes(id)) ids.push(id);
+    cursor = Array.isArray(next) ? undefined : next.nextCursor;
+    if (!pageItems.length) break;
+  }
+  return ids;
 }
 
 export async function getCompanyById(companyId: string): Promise<WareraCompany> {
