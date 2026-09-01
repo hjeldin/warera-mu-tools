@@ -35,6 +35,7 @@ export interface WareraUser {
 
 export interface WareraCompany {
   _id: string;
+  user: string;  // owner userId — filter by this to get per-player companies
   name: string;
   itemCode: string;
   isFull: boolean;

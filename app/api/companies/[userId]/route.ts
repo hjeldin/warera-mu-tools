@@ -11,7 +11,7 @@ export async function GET(
   const { userId } = await params;
   try {
     const companyIds = await getCompaniesByUserId(userId);
-    const results: CompanyFetchResult[] = await Promise.all(
+    const allResults: CompanyFetchResult[] = await Promise.all(
       companyIds.map((companyId) =>
         limit(async () => {
           try {
@@ -22,6 +22,10 @@ export async function GET(
           }
         })
       )
+    );
+    // company.getCompanies returns a global list; only keep companies owned by this player
+    const results = allResults.filter(
+      (r) => 'company' in r && r.company.user === userId
     );
     return Response.json({ results });
   } catch (e) {
