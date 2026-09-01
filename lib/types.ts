@@ -1,0 +1,97 @@
+// Warera API response shapes
+
+export interface WareraUser {
+  _id: string;
+  username: string;
+  avatarUrl: string;
+  leveling: {
+    level: number;
+    availableSkillPoints: number;
+  };
+  skills: {
+    energy: { currentBarValue: number; total: number };
+    health: { currentBarValue: number; total: number };
+    hunger: { currentBarValue: number; total: number };
+    attack: { buffsPercent: number };
+  };
+  stats: {
+    wealth: { money: number };
+  };
+  equipment: {
+    weapon?: string;
+    helmet?: string;
+    chest?: string;
+    boots?: string;
+    gloves?: string;
+    pants?: string;
+  };
+  dates: {
+    lastConnectionAt: string;
+    lastDailyRewardClaimedAt: string;
+    lastDailyCalendarClaimedAt: string;
+  };
+  isActive: boolean;
+}
+
+export interface WareraCompany {
+  _id: string;
+  name: string;
+  itemCode: string;
+  isFull: boolean;
+  workerCount: number;
+  activeUpgradeLevels: {
+    automatedEngine?: number;
+    storage?: number;
+    breakRoom?: number;
+  };
+}
+
+export interface WareraMu {
+  _id: string;
+  name: string;
+  user: string;      // owner userId — include in roster
+  members: string[]; // non-owner member userIds
+}
+
+export interface GameDates {
+  previousDayAt: string;
+  nextDayAt: string;
+}
+
+export interface Tip {
+  id: string;
+  icon: string;
+  label: string;
+  priority: number;
+}
+
+export interface CompanyResult {
+  company: WareraCompany;
+  error?: never;
+}
+export interface CompanyError {
+  companyId: string;
+  error: string;
+  company?: never;
+}
+export type CompanyFetchResult = CompanyResult | CompanyError;
+
+export interface PlayerData {
+  userId: string;
+  user: WareraUser;
+  companies: WareraCompany[];
+  failedCompanyIds: string[];
+  tips: Tip[];
+  isInactive: boolean;
+}
+
+export interface MuRoster {
+  muId: string;
+  name: string;
+  memberIds: string[]; // all members including owner
+}
+
+export interface AppSettings {
+  muId: string;
+  pollIntervalMs: number;
+}
