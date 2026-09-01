@@ -3,7 +3,7 @@ import type { PlayerData } from '@/lib/types';
 import { TipBadge } from './tip-badge';
 
 function SkillBar({ current, total, color }: { current: number; total: number; color: string }) {
-  const pct = Math.min(100, (current / total) * 100);
+  const pct = Math.min(100, total > 0 ? (current / total) * 100 : 0);
   return (
     <div className="h-1.5 bg-gray-700 rounded-full overflow-hidden">
       <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
@@ -53,7 +53,7 @@ export function PlayerCard({
       {/* Header */}
       <div className="flex items-center gap-2 pr-6">
         <div className="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center text-sm font-bold text-gray-300 shrink-0">
-          {user.username[0].toUpperCase()}
+          {user.username?.[0]?.toUpperCase() ?? '?'}
         </div>
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-sm truncate">{user.username}</div>
