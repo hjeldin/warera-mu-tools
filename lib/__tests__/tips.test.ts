@@ -44,12 +44,6 @@ describe('computeTips', () => {
     expect(computeTips(user, [], TODAY_MIDNIGHT)).toHaveLength(0);
   });
 
-  it('fires daily reward tip when last claimed before previousDayAt', () => {
-    const user = makeUser({ dates: { lastConnectionAt: new Date().toISOString(), lastDailyRewardClaimedAt: YESTERDAY, lastDailyCalendarClaimedAt: new Date().toISOString() } });
-    const tips = computeTips(user, [], TODAY_MIDNIGHT);
-    expect(tips.some((t) => t.id === 'dailyReward')).toBe(true);
-  });
-
   it('fires daily calendar tip when last claimed before previousDayAt', () => {
     const user = makeUser({ dates: { lastConnectionAt: new Date().toISOString(), lastDailyRewardClaimedAt: new Date().toISOString(), lastDailyCalendarClaimedAt: YESTERDAY } });
     const tips = computeTips(user, [], TODAY_MIDNIGHT);

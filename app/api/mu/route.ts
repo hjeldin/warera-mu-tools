@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
     const roster: MuRoster = {
       muId: mu._id,
       name: mu.name,
-      memberIds: [mu.user, ...mu.members],
+      memberIds: Array.from(new Set([mu.user, ...mu.members])),
     };
     return Response.json(roster);
   } catch (e) {

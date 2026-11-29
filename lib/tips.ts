@@ -15,10 +15,6 @@ export function computeTips(
   const tips: Tip[] = [];
   const prevDay = new Date(previousDayAt).getTime();
 
-  if (new Date(user.dates.lastDailyRewardClaimedAt).getTime() < prevDay) {
-    tips.push({ id: 'dailyReward', icon: '🎁', label: 'Daily reward unclaimed', priority: 1 });
-  }
-
   if (new Date(user.dates.lastDailyCalendarClaimedAt).getTime() < prevDay) {
     tips.push({ id: 'dailyCalendar', icon: '📅', label: 'Calendar unclaimed', priority: 2 });
   }

@@ -1,5 +1,10 @@
 // Warera API response shapes
 
+export interface SkillStat {
+  level: number;
+  total: number;
+}
+
 export interface WareraUser {
   _id: string;
   username: string;
@@ -12,7 +17,16 @@ export interface WareraUser {
     energy: { currentBarValue: number; total: number };
     health: { currentBarValue: number; total: number };
     hunger: { currentBarValue: number; total: number };
-    attack: { buffsPercent: number };
+    attack: { buffsPercent: number; total?: number; level?: number };
+    criticalChance?: SkillStat;
+    criticalDamages?: SkillStat;
+    armor?: SkillStat;
+    precision?: SkillStat;
+    dodge?: SkillStat;
+    lootChance?: SkillStat;
+    companies?: SkillStat;
+    production?: SkillStat;
+    management?: SkillStat;
   };
   stats: {
     wealth: { money: number };
@@ -31,6 +45,10 @@ export interface WareraUser {
     lastDailyCalendarClaimedAt: string;
   };
   isActive: boolean;
+  rankings?: {
+    userDamages?: { value: number; rank: number; tier: string };
+    weeklyUserDamages?: { value: number; rank: number; tier: string };
+  };
 }
 
 export interface WareraCompany {
