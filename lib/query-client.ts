@@ -7,8 +7,10 @@ export function getQueryClient() {
     client = new QueryClient({
       defaultOptions: {
         queries: {
-          retry: 2,
-          staleTime: 0,
+          retry: (failureCount, error) =>
+            failureCount < 1 && !/ 4\d\d\b/.test(String(error)),
+          staleTime: 5 * 60 * 1000,
+          refetchOnWindowFocus: false,
         },
       },
     });

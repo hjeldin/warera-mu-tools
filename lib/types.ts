@@ -114,3 +114,11 @@ export interface AppSettings {
   muId: string;
   pollIntervalMs: number;
 }
+
+export interface RosterEntry {
+  userId: string;
+  user?: WareraUser;
+  companies?: WareraCompany[];
+  failedCompanyIds?: string[];
+  error?: string;
+}

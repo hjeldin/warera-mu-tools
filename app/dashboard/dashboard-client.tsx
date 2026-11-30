@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useSettings } from '@/lib/hooks/use-settings';
 import { useMu } from '@/lib/hooks/use-mu';
-import { usePlayer } from '@/lib/hooks/use-player';
+import { useRoster } from '@/lib/hooks/use-roster';
 import { PlayerCard } from '@/components/player-card';
 import { DashboardHeader } from '@/components/dashboard-header';
 
@@ -14,34 +14,6 @@ async function fetchPreviousDayAt(): Promise<string> {
   if (!res.ok) throw new Error('Failed to fetch game dates');
   const data = await res.json();
   return data.previousDayAt as string;
-}
-
-function PlayerCardWrapper({
-  userId,
-  pollIntervalMs,
-  previousDayAt,
-}: {
-  userId: string;
-  pollIntervalMs: number;
-  previousDayAt: string;
-}) {
-  const { data, isLoading, isStale, refetch } = usePlayer(userId, pollIntervalMs, previousDayAt);
-
-  if (!data && isLoading) {
-    return (
-      <div className="rounded-xl border border-gray-800 bg-gray-900 p-4 animate-pulse h-48" />
-    );
-  }
-  if (!data) return null;
-
-  return (
-    <PlayerCard
-      data={data}
-      isLoading={isLoading}
-      isStale={isStale}
-      onRefresh={() => refetch()}
-    />
-  );
 }
 
 export function DashboardClient() {
@@ -68,13 +40,19 @@ export function DashboardClient() {
 
   const { data: mu, isLoading: muLoading } = useMu(muId);
 
+  const { players, isLoading: rosterLoading, isStale, refetch, isFetching } = useRoster(
+    mu?.memberIds ?? [],
+    pollIntervalMs,
+    previousDayAt
+  );
+
   // Track last refresh time when mu roster is available
   useEffect(() => {
     if (mu) setLastRefreshedAt(new Date());
   }, [mu]);
 
   function handleRefreshAll() {
-    queryClient.invalidateQueries({ queryKey: ['player'] });
+    queryClient.invalidateQueries({ queryKey: ['roster'] });
     fetchPreviousDayAt().then(setPreviousDayAt).catch(console.error);
     setLastRefreshedAt(new Date());
   }
@@ -92,19 +70,31 @@ export function DashboardClient() {
       <DashboardHeader
         mu={mu}
         lastRefreshedAt={lastRefreshedAt}
-        isRefreshing={false}
+        isRefreshing={isFetching}
         onRefreshAll={handleRefreshAll}
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {mu.memberIds.map((userId) => (
-          <PlayerCardWrapper
-            key={userId}
-            userId={userId}
-            pollIntervalMs={pollIntervalMs}
-            previousDayAt={previousDayAt}
-          />
-        ))}
+        {mu.memberIds.map((userId) => {
+          const data = players.get(userId);
+          if (!data) {
+            return rosterLoading ? (
+              <div
+                key={userId}
+                className="rounded-xl border border-gray-800 bg-gray-900 p-4 animate-pulse h-48"
+              />
+            ) : null;
+          }
+          return (
+            <PlayerCard
+              key={userId}
+              data={data}
+              isLoading={isFetching}
+              isStale={isStale}
+              onRefresh={() => refetch()}
+            />
+          );
+        })}
       </div>
     </div>
   );
